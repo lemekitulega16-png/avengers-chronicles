@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101113">
+  <meta name="description" content="Your personal Avengers reading order and progress tracker.">
+  <title>Avengers Chronicles</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #101113;
+      --surface: #181a1e;
+      --surface-raised: #1e2025;
+      --line: #2b2e34;
+      --text: #f3f1ed;
+      --muted: #9a9da5;
+      --red: #e33d3d;
+      --gold: #f5b84b;
+      --green: #67d6a0;
+      --radius: 18px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 86% 0%, rgba(147, 34, 36, .18), transparent 34rem),
+        var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input { font: inherit; }
+    button { color: inherit; }
+
+    .shell {
+      width: min(100% - 40px, 920px);
+      margin: 0 auto;
+      padding: max(24px, env(safe-area-inset-top)) 0 max(42px, env(safe-area-inset-bottom));
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 58px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      font-size: 13px;
+      font-weight: 750;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 35px;
+      height: 35px;
+      place-items: center;
+      border: 1px solid rgba(245, 184, 75, .55);
+      border-radius: 50%;
+      color: var(--gold);
+      font-size: 20px;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .edition {
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 650;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+
+    .intro { margin-bottom: 30px; }
+
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin: 0 0 13px;
+      color: var(--gold);
+      font-size: 11px;
+      font-weight: 750;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      width: 22px;
+      height: 2px;
+      background: var(--red);
+      content: "";
+    }
+
+    h1 {
+      max-width: 650px;
+      margin: 0;
+      font-size: clamp(38px, 8vw, 66px);
+      font-weight: 800;
+      letter-spacing: -.055em;
+      line-height: .98;
+    }
+
+    h1 span { color: var(--red); }
+
+    .intro-copy {
+      max-width: 560px;
+      margin: 17px 0 0;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.65;
+    }
+
+    .progress-panel {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 22px;
+      margin: 30px 0 34px;
+      padding: 21px 23px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: linear-gradient(115deg, rgba(227, 61, 61, .09), transparent 65%), var(--surface);
+    }
+
+    .progress-topline {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 13px;
+    }
+
+    .progress-label {
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .progress-count {
+      color: var(--muted);
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .track {
+      height: 7px;
+      overflow: hidden;
+      border-radius: 99px;
+      background: #303238;
+    }
+
+    .fill {
+      width: 0;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--red), var(--gold));
+      transition: width .28s ease;
+    }
+
+    .percent {
+      min-width: 62px;
+      color: var(--gold);
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -.05em;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .list-heading {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 15px;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 750;
+      letter-spacing: -.025em;
+    }
+
+    .list-subtitle {
+      margin: 5px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .reset {
+      padding: 8px 0 8px 12px;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 12px;
+      text-decoration: underline;
+      text-decoration-color: #555860;
+      text-underline-offset: 3px;
+    }
+
+    .reset:hover { color: var(--text); }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .filters {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .filters::-webkit-scrollbar { display: none; }
+
+    .filter {
+      flex: 0 0 auto;
+      min-height: 38px;
+      padding: 0 13px;
+      border: 1px solid transparent;
+      border-radius: 99px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 650;
+      transition: background .15s, color .15s, border-color .15s;
+    }
+
+    .filter[aria-pressed="true"] {
+      border-color: #45484f;
+      background: var(--surface-raised);
+      color: var(--text);
+    }
+
+    .search {
+      width: min(190px, 34vw);
+      min-height: 38px;
+      padding: 0 12px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      outline: none;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12px;
+    }
+
+    .search::placeholder { color: #777a82; }
+    .search:focus-visible, .filter:focus-visible, .reset:focus-visible, .book:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 3px;
+    }
+
+    .book-list {
+      display: grid;
+      gap: 9px;
+    }
+
+    .book {
+      display: grid;
+      grid-template-columns: 38px minmax(0, 1fr) 24px;
+      align-items: center;
+      gap: 14px;
+      width: 100%;
+      min-height: 86px;
+      padding: 15px 18px;
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      background: var(--surface);
+      cursor: pointer;
+      text-align: left;
+      transition: border-color .18s, background .18s, transform .18s;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .book:hover {
+      border-color: #484b53;
+      background: var(--surface-raised);
+      transform: translateY(-1px);
+    }
+
+    .book.is-read {
+      border-color: rgba(103, 214, 160, .24);
+      background: linear-gradient(90deg, rgba(103, 214, 160, .055), transparent 70%), var(--surface);
+    }
+
+    .book-number {
+      color: #747780;
+      font-size: 12px;
+      font-weight: 750;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .book-copy { min-width: 0; }
+
+    .book-title {
+      display: block;
+      overflow: hidden;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 720;
+      letter-spacing: -.01em;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .book-meta {
+      display: block;
+      margin-top: 5px;
+      overflow: hidden;
+      color: var(--muted);
+      font-size: 11px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .check {
+      display: grid;
+      width: 23px;
+      height: 23px;
+      place-items: center;
+      border: 1.5px solid #555861;
+      border-radius: 50%;
+      color: transparent;
+      transition: .18s ease;
+    }
+
+    .is-read .check {
+      border-color: var(--green);
+      background: var(--green);
+      color: #101113;
+    }
+
+    .check svg { width: 13px; height: 13px; }
+
+    .empty {
+      padding: 36px 20px;
+      border: 1px dashed #3b3e45;
+      border-radius: 15px;
+      color: var(--muted);
+      font-size: 13px;
+      text-align: center;
+    }
+
+    footer {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 23px;
+      color: #777a82;
+      font-size: 11px;
+    }
+
+    footer svg { flex: 0 0 auto; color: var(--green); }
+
+    @media (max-width: 560px) {
+      .shell { width: min(100% - 30px, 920px); }
+      .topbar { margin-bottom: 44px; }
+      .edition { font-size: 9px; }
+      .progress-panel { padding: 18px; }
+      .controls { align-items: flex-start; flex-direction: column-reverse; }
+      .search { width: 100%; }
+      .filters { width: 100%; }
+      .book { min-height: 80px; grid-template-columns: 28px minmax(0, 1fr) 23px; gap: 11px; padding: 13px; }
+      .book-title { font-size: 13px; }
+      .book-meta { font-size: 10px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">A</span> Avengers Chronicles</div>
+      <span class="edition">Your reading archive</span>
+    </header>
+
+    <section class="intro" aria-labelledby="page-title">
+      <p class="eyebrow">Assemble your reading order</p>
+      <h1 id="page-title">Every legend<br>has a <span>beginning.</span></h1>
+      <p class="intro-copy">A guided journey through the stories that shaped Earth’s Mightiest Heroes. Check off each book as you go — your place is saved right here.</p>
+    </section>
+
+    <section class="progress-panel" aria-label="Reading progress">
+      <div>
+        <div class="progress-topline">
+          <span class="progress-label">Chronicle progress</span>
+          <span class="progress-count" id="progress-count">0 of 12 books</span>
+        </div>
+        <div class="track" id="progress-track" role="progressbar" aria-label="Reading progress" aria-valuemin="0" aria-valuemax="12" aria-valuenow="0">
+          <div class="fill" id="progress-fill"></div>
+        </div>
+      </div>
+      <div class="percent" id="progress-percent" aria-live="polite">0%</div>
+    </section>
+
+    <section aria-labelledby="list-title">
+      <div class="list-heading">
+        <div>
+          <h2 id="list-title">The reading list</h2>
+          <p class="list-subtitle">A starting point for your Avengers journey</p>
+        </div>
+        <button class="reset" id="reset-button" type="button">Reset progress</button>
+      </div>
+
+      <div class="controls">
+        <div class="filters" role="group" aria-label="Filter books">
+          <button class="filter" type="button" data-filter="all" aria-pressed="true">All <span id="all-count">12</span></button>
+          <button class="filter" type="button" data-filter="unread" aria-pressed="false">To read <span id="unread-count">12</span></button>
+          <button class="filter" type="button" data-filter="read" aria-pressed="false">Completed <span id="read-count">0</span></button>
+        </div>
+        <input class="search" id="search" type="search" placeholder="Find a book…" aria-label="Find a book">
+      </div>
+
+      <div class="book-list" id="book-list" aria-live="polite"></div>
+    </section>
+
+    <footer>
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <path d="M4 2.5h6l2 2V13a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V3.5a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.4"/>
+        <path d="M5.5 8h5M5.5 10.5h5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+      </svg>
+      <span id="persistence-status">Progress saves automatically on this device.</span>
+    </footer>
+  </main>
+
+  <script>
+    const books = [
+      { id: "origin", title: "Avengers: The Origin", detail: "The team’s first assembly · 2010", note: "A modern retelling of how the original Avengers came together." },
+      { id: "kree-skrull", title: "The Kree-Skrull War", detail: "Avengers #89–97 · 1971–1972", note: "A landmark cosmic conflict that tests the team’s unity." },
+      { id: "korvac", title: "The Korvac Saga", detail: "Avengers #167–177 · 1978", note: "The Avengers face a threat with power beyond imagination." },
+      { id: "under-siege", title: "Under Siege", detail: "Avengers #270–277 · 1986", note: "The Masters of Evil bring the fight to Avengers Mansion." },
+      { id: "disassembled", title: "Avengers: Disassembled", detail: "Avengers #500–503 · 2004", note: "A shocking turning point changes the Avengers forever." },
+      { id: "new-avengers", title: "New Avengers: Breakout", detail: "New Avengers #1–6 · 2005", note: "A new lineup forms in the aftermath of a prison break." },
+      { id: "house-of-m", title: "House of M", detail: "House of M #1–8 · 2005", note: "A reality-altering event with lasting consequences for mutantkind." },
+      { id: "civil-war", title: "Civil War", detail: "Civil War #1–7 · 2006–2007", note: "A superhuman registration act divides heroes and friends." },
+      { id: "secret-invasion", title: "Secret Invasion", detail: "Secret Invasion #1–8 · 2008", note: "The team confronts a threat hiding in plain sight." },
+      { id: "siege", title: "Siege", detail: "Siege #1–4 · 2010", note: "The Dark Reign comes to a dramatic close." },
+      { id: "avx", title: "Avengers vs. X-Men", detail: "Avengers vs. X-Men #1–12 · 2012", note: "Two teams collide over the return of the Phoenix Force." },
+      { id: "time-runs-out", title: "Time Runs Out", detail: "Avengers & New Avengers · 2014–2015", note: "The multiverse approaches its final incursion." }
+    ];
+
+    const STORAGE_KEY = "avengers-chronicles-progress-v1";
+    const bookList = document.getElementById("book-list");
+    const progressFill = document.getElementById("progress-fill");
+    const progressTrack = document.getElementById("progress-track");
+    const progressCount = document.getElementById("progress-count");
+    const progressPercent = document.getElementById("progress-percent");
+    const searchInput = document.getElementById("search");
+    let activeFilter = "all";
+    let storageAvailable = true;
+    let completed = loadProgress();
+
+    function loadProgress() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        if (!Array.isArray(saved)) return new Set();
+        const validIds = new Set(books.map(book => book.id));
+        return new Set(saved.filter(id => typeof id === "string" && validIds.has(id)));
+      } catch {
+        storageAvailable = false;
+        return new Set();
+      }
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify([...completed]));
+      } catch {
+        storageAvailable = false;
+      }
+    }
+
+    function render() {
+      const readCount = completed.size;
+      const percent = Math.round((readCount / books.length) * 100);
+      document.getElementById("persistence-status").textContent = storageAvailable
+        ? "Progress saves automatically on this device."
+        : "Browser storage is unavailable; progress will last only for this visit.";
+      document.getElementById("all-count").textContent = books.length;
+      document.getElementById("unread-count").textContent = books.length - readCount;
+      document.getElementById("read-count").textContent = readCount;
+      progressCount.textContent = `${readCount} of ${books.length} books`;
+      progressPercent.textContent = `${percent}%`;
+      progressFill.style.width = `${percent}%`;
+      progressTrack.setAttribute("aria-valuenow", readCount);
+
+      const query = searchInput.value.trim().toLocaleLowerCase();
+      const visibleBooks = books.filter(book => {
+        const matchesFilter = activeFilter === "all" ||
+          (activeFilter === "read" && completed.has(book.id)) ||
+          (activeFilter === "unread" && !completed.has(book.id));
+        const matchesSearch = `${book.title} ${book.detail} ${book.note}`.toLocaleLowerCase().includes(query);
+        return matchesFilter && matchesSearch;
+      });
+
+      if (visibleBooks.length === 0) {
+        bookList.innerHTML = '<div class="empty">No books found. Try another search or filter.</div>';
+        return;
+      }
+
+      bookList.innerHTML = visibleBooks.map(book => {
+        const isRead = completed.has(book.id);
+        const originalIndex = books.indexOf(book) + 1;
+        return `<button class="book${isRead ? " is-read" : ""}" type="button" data-id="${book.id}" aria-pressed="${isRead}" aria-label="${isRead ? "Mark unread" : "Mark read"}: ${book.title}">
+          <span class="book-number">${String(originalIndex).padStart(2, "0")}</span>
+          <span class="book-copy">
+            <span class="book-title">${book.title}</span>
+            <span class="book-meta">${book.detail} <span aria-hidden="true">·</span> ${book.note}</span>
+          </span>
+          <span class="check" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="m3.5 8.2 3 3 6-6.4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </button>`;
+      }).join("");
+    }
+
+    document.querySelector(".filters").addEventListener("click", event => {
+      const button = event.target.closest("[data-filter]");
+      if (!button) return;
+      activeFilter = button.dataset.filter;
+      document.querySelectorAll(".filter").forEach(filter => {
+        filter.setAttribute("aria-pressed", String(filter === button));
+      });
+      render();
+    });
+
+    bookList.addEventListener("click", event => {
+      const button = event.target.closest(".book");
+      if (!button) return;
+      const id = button.dataset.id;
+      if (completed.has(id)) completed.delete(id);
+      else completed.add(id);
+      saveProgress();
+      render();
+    });
+
+    searchInput.addEventListener("input", render);
+
+    document.getElementById("reset-button").addEventListener("click", () => {
+      if (completed.size === 0) return;
+      completed.clear();
+      saveProgress();
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
