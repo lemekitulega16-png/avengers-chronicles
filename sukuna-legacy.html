@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111713">
+  <meta name="description" content="An illustrated, interactive biographical reader about Ratu Sir Lala Sukuna and his life, work, and legacy in Fiji.">
+  <title>Ratu Sukuna — A Fiji Story</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #111713;
+      --panel: #1a211c;
+      --panel2: #222b24;
+      --line: #344038;
+      --text: #f1f0e9;
+      --muted: #a4afa4;
+      --green: #c3dd9b;
+      --gold: #e8bb73;
+      --red: #d67862;
+      --radius: 18px;
+      font-family: Georgia, "Times New Roman", serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-width: 320px;
+      margin: 0;
+      background: radial-gradient(ellipse at 85% -5%, rgba(128, 155, 94, .17), transparent 34rem), var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+    button { font: inherit; color: inherit; }
+    button:focus-visible, a:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+    .shell { width: min(100% - 38px, 1000px); margin: 0 auto; padding: max(21px, env(safe-area-inset-top)) 0 max(42px, env(safe-area-inset-bottom)); }
+    header { display:flex; justify-content:space-between; align-items:center; gap:14px; margin-bottom:49px; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    .brand { display:flex; align-items:center; gap:10px; font-size:11px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; }
+    .brand-mark { display:grid; width:34px; height:34px; place-items:center; border:1px solid rgba(195,221,155,.45); border-radius:50%; color:var(--green); font-family:Georgia,serif; font-size:19px; }
+    .top-note { color:var(--muted); font-size:10px; font-weight:700; letter-spacing:.11em; text-transform:uppercase; }
+    .hero { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(190px,.7fr); gap:28px; align-items:end; margin-bottom:25px; }
+    .eyebrow { margin:0 0 12px; color:var(--gold); font:800 10px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; letter-spacing:.17em; text-transform:uppercase; }
+    h1 { margin:0; font-size:clamp(43px,8.5vw,77px); font-weight:500; letter-spacing:-.06em; line-height:.94; }
+    h1 em { color:var(--green); font-style:normal; }
+    .hero-copy { max-width:540px; margin:17px 0 0; color:#bac2b8; font-size:15px; line-height:1.75; }
+    .hero-aside { padding:18px 19px; border:1px solid var(--line); border-radius:15px; background:rgba(26,33,28,.8); font:12px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    .hero-aside strong { display:block; margin-bottom:6px; color:var(--green); font-size:10px; letter-spacing:.12em; text-transform:uppercase; }
+    .hero-aside span { color:var(--muted); }
+    .progress { display:grid; grid-template-columns:1fr auto; align-items:center; gap:17px; padding:17px 20px; margin:25px 0 25px; border:1px solid var(--line); border-radius:var(--radius); background:linear-gradient(105deg,rgba(195,221,155,.08),transparent 72%),var(--panel); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    .progress-line { display:flex; justify-content:space-between; gap:12px; margin-bottom:10px; font-size:11px; }
+    .progress-line strong { font-weight:750; }
+    .progress-line span { color:var(--muted); font-variant-numeric:tabular-nums; }
+    .track { height:6px; overflow:hidden; border-radius:9px; background:#39433b; }
+    .fill { width:0; height:100%; border-radius:inherit; background:linear-gradient(90deg,var(--green),var(--gold)); transition:width .25s ease; }
+    .percentage { color:var(--green); font:800 24px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; letter-spacing:-.06em; }
+    .layout { display:grid; grid-template-columns:220px minmax(0,1fr); align-items:start; gap:22px; min-width:0; }
+    .side { position:sticky; top:14px; min-width:0; padding:15px 11px; border:1px solid var(--line); border-radius:15px; background:var(--panel); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    .side-title { margin:0 8px 10px; color:var(--muted); font-size:9px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; }
+    .chapter-nav { display:grid; gap:3px; min-width:0; }
+    .chapter-link { width:100%; padding:10px 9px; border:0; border-radius:9px; background:transparent; color:#b6beb4; cursor:pointer; font-size:11px; line-height:1.35; text-align:left; }
+    .chapter-link:hover, .chapter-link[aria-current="true"] { background:var(--panel2); color:var(--green); }
+    .chapter-link .num { display:inline-block; width:24px; color:#7f8a7f; font-size:9px; font-variant-numeric:tabular-nums; }
+    .chapter-link.done .num { color:var(--green); }
+    .reading { min-width:0; }
+    .chapter { padding:clamp(20px,4vw,36px); border:1px solid var(--line); border-radius:var(--radius); background:var(--panel); }
+    .chapter-kicker { color:var(--gold); font:800 9px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; letter-spacing:.16em; text-transform:uppercase; }
+    h2 { margin:8px 0 6px; font-size:clamp(27px,4vw,39px); font-weight:500; letter-spacing:-.045em; line-height:1.08; }
+    .dek { margin:0 0 21px; color:var(--muted); font-size:14px; font-style:italic; line-height:1.5; }
+    .chapter-body { color:#e4e3da; font-size:16px; line-height:1.82; }
+    .chapter-body p { margin:0 0 17px; }
+    .chapter-body p:last-child { margin-bottom:0; }
+    .chapter-body h3 { margin:25px 0 8px; color:var(--green); font:750 11px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; letter-spacing:.1em; text-transform:uppercase; }
+    .chapter-body blockquote { margin:21px 0; padding:13px 15px; border-left:2px solid var(--gold); background:#202820; color:#c7cdbc; font-size:14px; font-style:italic; }
+    .chapter-body .note { padding:13px 15px; border:1px solid #49513f; border-radius:11px; background:#20281e; color:#d5ddc9; font-size:13px; line-height:1.65; }
+    .chapter-body sup { color:var(--gold); font:700 10px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    .chapter-controls { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:23px; padding-top:17px; border-top:1px solid var(--line); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    .nav-button { min-height:40px; padding:0 13px; border:1px solid #465044; border-radius:10px; background:var(--panel2); color:var(--text); cursor:pointer; font-size:11px; font-weight:750; }
+    .nav-button:hover:not(:disabled) { border-color:var(--green); }
+    .nav-button:disabled { opacity:.4; cursor:not-allowed; }
+    .mark-read { border-color:rgba(195,221,155,.4); background:#293522; color:var(--green); }
+    .read-status { color:var(--muted); font-size:10px; text-align:center; }
+    .timeline { display:grid; gap:0; margin:4px 0 0; padding:0; list-style:none; }
+    .timeline li { display:grid; grid-template-columns:70px 1fr; gap:11px; padding:11px 0; border-bottom:1px solid #303a31; }
+    .timeline li:last-child { border-bottom:0; }
+    .timeline time { color:var(--gold); font:750 11px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    .timeline span { font-size:14px; }
+    .quiz { padding:clamp(20px,4vw,30px); border:1px solid var(--line); border-radius:var(--radius); background:var(--panel); }
+    .quiz-head { display:flex; justify-content:space-between; gap:12px; align-items:center; margin-bottom:18px; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    .quiz-number { color:var(--muted); font-size:10px; font-weight:800; letter-spacing:.11em; text-transform:uppercase; }
+    .score { color:var(--green); font-size:11px; font-weight:800; }
+    .question { margin:0 0 17px; font-size:20px; line-height:1.4; }
+    .choices { display:grid; gap:8px; }
+    .choice { width:100%; padding:13px 14px; border:1px solid var(--line); border-radius:10px; background:#212822; cursor:pointer; font:600 12px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; text-align:left; }
+    .choice:hover:not(:disabled) { border-color:#758365; }
+    .choice.right { border-color:var(--green); background:#293522; color:var(--green); }
+    .choice.wrong { border-color:#874f43; background:#382722; color:#f2a88f; }
+    .choice:disabled { cursor:default; }
+    .answer-feedback { min-height:37px; margin:13px 0 4px; color:var(--muted); font:12px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    .answer-feedback.good { color:var(--green); }
+    .quiz-next { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+    .quiz-next small { color:var(--muted); font:10px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    .hidden { display:none !important; }
+    .sources { margin-top:22px; padding:20px 21px; border:1px solid var(--line); border-radius:15px; background:#171d18; }
+    .sources h2 { margin:0 0 10px; font-size:20px; }
+    .sources p, .sources li { color:#b8c0b5; font:12px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    .sources ol { padding-left:19px; margin:10px 0; }
+    .sources li { margin:0 0 8px; }
+    .sources strong { color:var(--text); }
+    .sources a { color:var(--green); text-underline-offset:3px; }
+    footer { margin-top:18px; color:#899389; font:10px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    @media (max-width:720px) {
+      .shell { width:min(100% - 28px,1000px); }
+      header { margin-bottom:38px; }
+      .hero { grid-template-columns:1fr; gap:18px; }
+      .hero-aside { max-width:520px; }
+      .layout { grid-template-columns:1fr; gap:13px; }
+      .side { position:static; padding:10px; }
+      .side-title { margin-bottom:6px; }
+      .chapter-nav { display:flex; overflow-x:auto; scrollbar-width:none; }
+      .chapter-nav::-webkit-scrollbar { display:none; }
+      .chapter-link { flex:0 0 auto; width:auto; min-width:105px; }
+      .chapter-link .num { width:20px; }
+    }
+    @media (max-width:390px) {
+      .top-note { font-size:8px; }
+      .chapter-controls { flex-wrap:wrap; }
+      .read-status { order:3; width:100%; }
+      .nav-button { min-height:38px; padding:0 10px; }
+      .chapter-body { font-size:15px; }
+    }
+    @media (prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto !important; transition-duration:.01ms !important; } }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <div class="brand"><span class="brand-mark" aria-hidden="true">F</span> Fiji lives · biographical reader</div>
+      <span class="top-note">A life in chapters</span>
+    </header>
+
+    <section class="hero">
+      <div>
+        <p class="eyebrow">1888 — 1958 · Fiji</p>
+        <h1>Ratu Sir Lala<br><em>Sukuna</em></h1>
+        <p class="hero-copy">Chief, soldier, lawyer and statesman: the story of a man who helped shape modern Fiji, the choices he made, and the land and institutions that remain part of his legacy.</p>
+      </div>
+      <aside class="hero-aside">
+        <strong>About this account</strong>
+        <span>This reader is about the Fijian chief, soldier, lawyer and statesman widely known as Ratu Sir Lala Sukuna—the person you asked about.</span>
+      </aside>
+    </section>
+
+    <section class="progress" aria-label="Book reading progress">
+      <div>
+        <div class="progress-line"><strong>Book progress</strong><span id="progress-count">0 of 9 chapters read</span></div>
+        <div class="track" role="progressbar" aria-label="Chapters completed" aria-valuemin="0" aria-valuemax="9" aria-valuenow="0" id="progress-track"><div class="fill" id="progress-fill"></div></div>
+      </div>
+      <span class="percentage" id="progress-percent" aria-live="polite">0%</span>
+    </section>
+
+    <div class="layout">
+      <aside class="side" aria-label="Book contents">
+        <p class="side-title">Contents</p>
+        <nav class="chapter-nav" id="chapter-nav"></nav>
+      </aside>
+      <div class="reading">
+        <article class="chapter" id="chapter-panel" aria-live="polite"></article>
+        <section class="quiz hidden" id="quiz-panel" aria-labelledby="quiz-title">
+          <div class="quiz-head"><span class="quiz-number" id="quiz-number">Question 1</span><span class="score" id="quiz-score">Score 0 / 0</span></div>
+          <h2 id="quiz-title" class="question"></h2>
+          <div class="choices" id="quiz-choices"></div>
+          <p class="answer-feedback" id="quiz-feedback" aria-live="polite"></p>
+          <div class="quiz-next"><small>Review the chapters for context.</small><button class="nav-button mark-read" id="quiz-next" type="button" disabled>Next question →</button></div>
+        </section>
+      </div>
+    </div>
+
+    <section class="sources" id="sources">
+      <h2>Sources &amp; further reading</h2>
+      <p>This is an original, concise biographical reader, not an exhaustive archival biography. It summarizes commonly documented milestones and flags where chiefly history and colonial-era records can be more complex than a short account allows. For publication or school research, check the references directly and consult iTaukei and Lau community perspectives.</p>
+      <ol>
+        <li><strong>Deryck Scarr, <em>Sukuna: A Story of the Pacific</em></strong> (Macmillan, 1980). A full-length scholarly biography and the key further reading for his family background, education, military service, public work and chiefly life.</li>
+        <li><strong>Encyclopaedia Britannica, “Ratu Sir Lala Sukuna.”</strong> A concise reference biography for principal dates and public career. <a href="https://www.britannica.com/biography/Ratu-Sir-Lala-Sukuna" target="_blank" rel="noopener noreferrer">Open the biography</a>.</li>
+        <li><strong>Fiji Native Land Trust Act 1940</strong> (legislation; now administered through Fiji’s iTaukei land institutions). Read the law itself to understand the statutory trust framework rather than relying only on later summaries.</li>
+        <li><strong>Fiji Museum and Fiji National Archives</strong> collections and institutional records. Consult these for photographs, archival documents, official records and local context.</li>
+      </ol>
+      <p><strong>Historical care:</strong> “Tui Lau” is a chiefly title, not a British honor. A short app cannot replace the genealogies, protocols and oral histories held within Lau communities. The account below distinguishes the widely cited 1938 recognition from a complete explanation of chiefly succession.</p>
+    </section>
+    <footer>Reading progress and quiz score are stored in this browser on this device. This is an independent educational reader and is not an official publication of the Fiji Government or the iTaukei institutions.</footer>
+  </main>
+
+  <script>
+    const chapters = [
+      {
+        title: "A child of chiefly Fiji",
+        kicker: "Chapter 01 · 1888–1903",
+        dek: "A family inheritance carried both privilege and public responsibility.",
+        body: `<p>Ratu Sir Lala Sukuna was born on 22 April 1888 in Fiji, into one of the country’s chiefly families. His father was Ratu Joni Madraiwiwi, associated with Bau; his mother was Adi Litiana Maopa, whose family connections reached Lau. Through these lineages, Sukuna grew up close to the chiefly relationships that linked Fiji’s islands and political communities.<sup>[1]</sup></p>
+        <p>Fiji was then a British colony, following its cession to Britain in 1874. Colonial government changed how authority, land and administration worked, but it did not erase the authority and obligations of chiefs, clans and communities. Sukuna’s later career would be shaped by both worlds: Indigenous chiefly responsibilities and the institutions of a colonial state.</p>
+        <p>Accounts of his childhood emphasize that he was prepared for leadership and educated for public life. As with many details of family history, the best full account is Deryck Scarr’s biography, which draws together genealogical and documentary material. A short reader should not pretend that a few lines can represent every Lau or Bau oral account.</p>
+        <div class="note"><strong>Why the family background matters:</strong> chiefly standing was not simply a personal achievement or a British appointment. It came with relationships, customary protocols, service and responsibilities to people and places.</div>`
+      },
+      {
+        title: "Schooling and a wider world",
+        kicker: "Chapter 02 · 1903–1911",
+        dek: "From a New Zealand boarding school to Oxford—and an interrupted course of study.",
+        body: `<p>Sukuna was sent to New Zealand for secondary schooling at Wanganui Collegiate School. The school exposed him to a British-style curriculum and an education system that trained many colonial administrators and leaders. His studies then took him to Wadham College at the University of Oxford, where he studied history.<sup>[1][2]</sup></p>
+        <p>His Oxford education did not unfold as a simple, uninterrupted route to a degree. Family circumstances and obligations called him back to Fiji. Accounts of his life describe a young man whose formal studies had to compete with the demands of chiefly duty and the loss of family support. That interruption mattered: he returned to a society facing difficult questions about land, labor and the future of Fijian communities.</p>
+        <p>Later, Sukuna went to London to study law at the Honourable Society of the Middle Temple. He qualified for the English bar and is widely described as the first Fijian to do so. The combination of history, law and local chiefly knowledge became a distinctive part of his public work.</p>
+        <blockquote>His education gave him access to the language of empire and law; his authority and obligations remained rooted in Fiji.</blockquote>`
+      },
+      {
+        title: "War in the French Foreign Legion",
+        kicker: "Chapter 03 · 1915–1919",
+        dek: "A Fijian chief volunteered for service in a war being fought far from the Pacific.",
+        body: `<p>During the First World War, Sukuna wanted to serve. The British military did not offer Indigenous Fijians the same route into its forces as European recruits. Biographical accounts report that he instead joined the French Foreign Legion, one of the formations in which foreign volunteers could serve under the French flag.<sup>[1]</sup></p>
+        <p>He served in Europe and experienced the violence and discipline of the Western Front. His service is remembered as an unusual episode in Fijian history: a young chiefly figure left the Pacific and entered a European war at a time when colonial racial hierarchies shaped who could enlist and on what terms.</p>
+        <p>It is easy to turn a wartime story into legend. The detail that matters most is the documented outline—his enlistment in the French Foreign Legion, his service during the war, and his return to Fiji—rather than embellishing particular battles or decorations without checking the underlying records. Scarr’s biography is the place to follow the evidence in greater depth.</p>
+        <p>After the war, he returned with a wider view of military organization, state power and the experiences of people who served an empire that did not treat them as equals. Those tensions would accompany his later career.</p>`
+      },
+      {
+        title: "Law, service and the land",
+        kicker: "Chapter 04 · 1920s",
+        dek: "He brought legal training into questions that were fundamental to Fijian life.",
+        body: `<p>Back in Fiji, Sukuna used his legal training in public service. He worked in the colonial administration and in the world of Native Affairs, where officials, chiefs and communities were negotiating how Indigenous Fijian life would be governed. His career was not that of a private lawyer alone: he became a senior administrator and a key intermediary between Fijian institutions and colonial government.<sup>[1][2]</sup></p>
+        <p>Land was central. Customary land was held through communities and mataqali, not simply as individual private property. But colonial records, purchases and leases had created uncertainty and pressure. The Native Lands Commission, in which Sukuna played a leading role, documented customary ownership and boundaries. The work helped establish a more systematic record of who held land under Fijian custom.</p>
+        <p>This was painstaking work—hearing claims, tracing genealogies and recording boundaries across many communities. It was also consequential. Better records could help defend customary ownership against alienation, while turning living relationships to land into entries in an administrative system. The record-making was protective in purpose, but it also reflected the power and limits of colonial administration.</p>
+        <div class="note"><strong>Key idea:</strong> land protection did not mean land was “given” to Sukuna or the state. The central claim was that customary owners retained their land, while institutions needed to recognize and administer that ownership.</div>`
+      },
+      {
+        title: "The Tui Lau title",
+        kicker: "Chapter 05 · 1938",
+        dek: "A chiefly title grounded in Lau history, relationships and recognition.",
+        body: `<p>Sukuna became known as Tui Lau in 1938. The title is a chiefly one associated with Lau, the island group in eastern Fiji. It was not a title invented by the British Crown, nor an honor bestowed for colonial service. His chiefly descent and relationships connected him to Lau, and his recognition as Tui Lau rested on chiefly authority and Lau custom.<sup>[1]</sup></p>
+        <p>That outline is widely repeated, but “how he got the title” cannot be reduced responsibly to a single appointment sentence. In Fijian chiefly systems, succession and installation are embedded in genealogy, consent, protocol and the histories of particular vanua. Written colonial records may describe decisions in administrative language; they do not capture every oral account or the full meaning of the ceremony and relationships.</p>
+        <p>His chiefly standing and his public career reinforced one another, but they were not the same thing. He had an inherited and customary connection to chiefly life; his work as administrator, lawyer and legislator was a separate public role. Understanding the distinction helps avoid the misleading impression that a colonial official simply “made” him a chief.</p>
+        <div class="note"><strong>Careful wording:</strong> the biographical milestone commonly cited is recognition/installation as Tui Lau in 1938. For the genealogy, ceremony and local interpretation, consult Lau histories and community knowledge alongside published biography.</div>`
+      },
+      {
+        title: "Protecting land through a trust",
+        kicker: "Chapter 06 · 1940 onward",
+        dek: "A lasting institution sought to balance customary ownership with the need to lease land.",
+        body: `<p>One of Sukuna’s most enduring contributions was his role in establishing the Native Land Trust framework. The Native Land Trust Act 1940 placed the administration of much Indigenous Fijian land available for lease under a statutory trust. Sukuna was closely associated with the creation and early leadership of the Native Land Trust Board, which later became the iTaukei Land Trust Board.<sup>[1][3]</sup></p>
+        <p>The essential principle was that customary owners did not lose their ownership when land was leased. A central body could arrange leases and collect rent, while the land remained under customary ownership. This was designed to protect land from permanent alienation and to make leasing more orderly and accountable than uncoordinated transactions.</p>
+        <p>The system was a compromise shaped by the colonial economy. It enabled agriculture and development to use leased land, while trying to safeguard Indigenous ownership and return lease income to landowning groups. Its administration has continued to evolve, and questions about rents, consent, representation and the distribution of benefits remain important in Fiji today.</p>
+        <p>Sukuna’s work on land is therefore both practical and political. It helped preserve a foundation of Indigenous landholding, while creating a government-administered structure whose decisions affect landowners and tenants. Read the Act and current iTaukei land institutions to understand how the framework works now rather than assuming it has remained unchanged since 1940.</p>`
+      },
+      {
+        title: "A statesman in a changing Fiji",
+        kicker: "Chapter 07 · 1930s–1950s",
+        dek: "He served in public office during the gradual evolution of Fiji’s colonial institutions.",
+        body: `<p>Sukuna served in the Legislative Council and held senior positions in the colonial administration. He was also closely involved with the Great Council of Chiefs, a forum through which chiefly leaders considered matters affecting Fijians. His public work covered land, administration, education and the representation of Fijian interests to government.<sup>[1][2]</sup></p>
+        <p>He believed that communities needed education and preparation to meet a changing economy and political order. His influence helped strengthen institutions for Indigenous Fijians, including systems of administration and support for education. He was an advocate for Fijian advancement, but he worked within a colonial framework rather than leading a movement for immediate independence.</p>
+        <p>That position deserves to be understood in its historical setting. Sukuna sought room for Fijian authority and protection for land while navigating a state ultimately controlled by Britain. Some of his methods relied on chiefly leadership and structured administration; they did not amount to equal political power for every Fijian. His legacy can be respected without treating every colonial-era policy as beyond criticism.</p>
+        <p>When Fiji’s future was discussed in imperial forums, he became one of the country’s best-known Fijian spokesmen. His authority rested on several kinds of standing at once: chiefly status, legal knowledge, military service and many years of government work.</p>`
+      },
+      {
+        title: "Final voyage and public memory",
+        kicker: "Chapter 08 · 1958",
+        dek: "His life ended at sea, but his name remained tied to Fiji’s public story.",
+        body: `<p>Ratu Sir Lala Sukuna died on 30 May 1958, aged 70, while travelling by sea. He was buried in Fiji. His death came before Fiji became independent in 1970, and before the modern constitutional changes that would reshape the state he had served.<sup>[1][2]</sup></p>
+        <p>His name is remembered in public observances, institutions and places. Ratu Sukuna Day honors his contribution and invites reflection on what service to Fiji means. The title “Ratu Sir” brings together chiefly standing and a British knighthood, a reminder that his life crossed both Indigenous and colonial systems.</p>
+        <p>Memory can simplify. Celebrations may emphasize the statesman and protector of land; critical histories may focus on the constraints of the system in which he worked. A fuller account holds both: he used his influence to defend Fijian land and strengthen institutions, and he exercised that influence within a hierarchical colonial order.</p>
+        <p>His life is not only a story about one remarkable person. It is also a window into the wider questions Fiji continues to face: who speaks for a community, how land can be protected while used, how chiefly and democratic authority relate, and how historical memory can include more than one perspective.</p>`
+      },
+      {
+        title: "At a glance: dates and legacy",
+        kicker: "Chapter 09 · Quick review",
+        dek: "A compact timeline, followed by a short reflection on his place in Fiji’s history.",
+        body: `<ul class="timeline">
+          <li><time>1888</time><span>Born in Fiji into a chiefly family connected with Bau and Lau.</span></li>
+          <li><time>1900s</time><span>Studies at Wanganui Collegiate School in New Zealand, then history at Wadham College, Oxford.</span></li>
+          <li><time>1915–19</time><span>Serves in the French Foreign Legion during the First World War; returns to Fiji.</span></li>
+          <li><time>1920s</time><span>Trains in law at Middle Temple and enters public service; works on land and administration.</span></li>
+          <li><time>1938</time><span>Recognized as Tui Lau, a chiefly title grounded in Lau history and custom.</span></li>
+          <li><time>1940</time><span>Native Land Trust Act establishes the statutory framework for administering leased customary land.</span></li>
+          <li><time>1958</time><span>Dies at sea on 30 May, aged 70.</span></li>
+        </ul>
+        <h3>What did he do for Fiji?</h3>
+        <p>He helped document customary land ownership, shaped a trust framework intended to protect that land while allowing leases, contributed to public administration and education, and represented Fijian interests in colonial institutions. His work left an institutional legacy that still affects land and governance.</p>
+        <h3>What should we keep asking?</h3>
+        <p>Whose accounts are preserved in official biographies? How did communities experience the institutions he helped build? How can the achievements and limits of a colonial-era leader both be part of the story? Those questions make history richer, not less respectful.</p>
+        <div class="note"><strong>Remember:</strong> a brief biography is a starting point. For complete family genealogies, oral histories and detailed records, read Scarr’s biography and seek perspectives from Lau and iTaukei knowledge holders.</div>`
+      }
+    ];
+
+    const questions = [
+      { q: "Which school did Sukuna attend in New Zealand?", options: ["Wanganui Collegiate School", "Auckland Grammar School", "Otago Boys’ High School", "Christ’s College"], answer: 0, note: "He attended Wanganui Collegiate School before continuing to Oxford." },
+      { q: "What did Sukuna study at Wadham College, Oxford?", options: ["Medicine", "History", "Engineering", "Theology"], answer: 1, note: "His Oxford studies were in history; his course was interrupted by family obligations." },
+      { q: "How is Sukuna’s First World War service commonly described?", options: ["Royal Navy", "French Foreign Legion", "Australian Light Horse", "Fiji police only"], answer: 1, note: "Biographical accounts describe his service in the French Foreign Legion." },
+      { q: "What is the Tui Lau?", options: ["A British military rank", "A chiefly title associated with Lau", "A law degree", "A colonial land tax"], answer: 1, note: "It is a chiefly title grounded in Lau history and custom, not a British honor." },
+      { q: "What was the purpose of the Native Land Trust framework?", options: ["To transfer all land to the Crown", "To administer leases while protecting customary ownership", "To abolish mataqali ownership", "To make all land private property"], answer: 1, note: "The framework enabled leases while customary ownership remained with Indigenous landowners." },
+      { q: "When did the Native Land Trust Act become law?", options: ["1874", "1918", "1940", "1970"], answer: 2, note: "The Native Land Trust Act dates to 1940." },
+      { q: "In what year did Sukuna die?", options: ["1940", "1958", "1966", "1970"], answer: 1, note: "He died on 30 May 1958, aged 70." }
+    ];
+
+    const storageKey = "sukuna-reader-progress-v1";
+    const chaptersKey = "sukuna-reader-chapters-v1";
+    let activeChapter = 0;
+    let activeSection = "chapter";
+    let questionIndex = 0;
+    let score = 0;
+    let answered = 0;
+    let wasAnswered = false;
+    let readChapters = loadReadChapters();
+
+    function loadReadChapters() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(chaptersKey) || "[]");
+        return new Set(Array.isArray(saved) ? saved.filter(n => Number.isInteger(n) && n >= 0 && n < chapters.length) : []);
+      } catch {
+        return new Set();
+      }
+    }
+
+    function persist() {
+      try {
+        localStorage.setItem(chaptersKey, JSON.stringify([...readChapters]));
+      } catch {
+        document.querySelector("footer").textContent = "Browser storage is unavailable; reading progress will last only for this visit.";
+      }
+    }
+
+    function updateProgress() {
+      const percent = Math.round(readChapters.size / chapters.length * 100);
+      document.getElementById("progress-count").textContent = `${readChapters.size} of ${chapters.length} chapters read`;
+      document.getElementById("progress-percent").textContent = `${percent}%`;
+      document.getElementById("progress-fill").style.width = `${percent}%`;
+      document.getElementById("progress-track").setAttribute("aria-valuenow", readChapters.size);
+    }
+
+    function renderNav() {
+      const nav = document.getElementById("chapter-nav");
+      nav.innerHTML = chapters.map((chapter, index) =>
+        `<button class="chapter-link${readChapters.has(index) ? " done" : ""}" type="button" data-chapter="${index}" aria-current="${activeSection === "chapter" && activeChapter === index}"><span class="num">${readChapters.has(index) ? "✓" : String(index + 1).padStart(2, "0")}</span>${chapter.title}</button>`
+      ).join("") + `<button class="chapter-link${activeSection === "quiz" ? " done" : ""}" type="button" data-quiz="true" aria-current="${activeSection === "quiz"}"><span class="num">★</span>Knowledge check</button>`;
+    }
+
+    function renderChapter() {
+      const item = chapters[activeChapter];
+      document.getElementById("chapter-panel").innerHTML = `
+        <div class="chapter-kicker">${item.kicker}</div>
+        <h2>${item.title}</h2>
+        <p class="dek">${item.dek}</p>
+        <div class="chapter-body">${item.body}</div>
+        <div class="chapter-controls">
+          <button class="nav-button" type="button" data-previous ${activeChapter === 0 ? "disabled" : ""}>← Previous</button>
+          <span class="read-status">${activeChapter + 1} / ${chapters.length} · ${readChapters.has(activeChapter) ? "Read" : "Not marked read"}</span>
+          <button class="nav-button mark-read" type="button" data-mark>${readChapters.has(activeChapter) ? "✓ Read" : "Mark chapter read"}</button>
+          <button class="nav-button" type="button" data-next ${activeChapter === chapters.length - 1 ? "disabled" : ""}>Next →</button>
+        </div>`;
+      document.getElementById("chapter-panel").classList.remove("hidden");
+      document.getElementById("quiz-panel").classList.add("hidden");
+      activeSection = "chapter";
+      renderNav();
+    }
+
+    function renderQuiz() {
+      const item = questions[questionIndex % questions.length];
+      wasAnswered = false;
+      document.getElementById("quiz-number").textContent = `Question ${questionIndex + 1}`;
+      document.getElementById("quiz-score").textContent = `Score ${score} / ${answered}`;
+      document.getElementById("quiz-title").textContent = item.q;
+      document.getElementById("quiz-feedback").textContent = "";
+      document.getElementById("quiz-feedback").className = "answer-feedback";
+      document.getElementById("quiz-next").disabled = true;
+      document.getElementById("quiz-choices").innerHTML = item.options.map((option, index) =>
+        `<button class="choice" type="button" data-option="${index}">${option}</button>`
+      ).join("");
+      document.getElementById("chapter-panel").classList.add("hidden");
+      document.getElementById("quiz-panel").classList.remove("hidden");
+      activeSection = "quiz";
+      renderNav();
+    }
+
+    function goToChapter(index) {
+      activeChapter = Math.max(0, Math.min(chapters.length - 1, index));
+      renderChapter();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    document.getElementById("chapter-nav").addEventListener("click", event => {
+      const chapterButton = event.target.closest("[data-chapter]");
+      if (chapterButton) {
+        goToChapter(Number(chapterButton.dataset.chapter));
+        return;
+      }
+      if (event.target.closest("[data-quiz]")) {
+        renderQuiz();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    });
+
+    document.getElementById("chapter-panel").addEventListener("click", event => {
+      if (event.target.closest("[data-previous]")) goToChapter(activeChapter - 1);
+      if (event.target.closest("[data-next]")) goToChapter(activeChapter + 1);
+      if (event.target.closest("[data-mark]")) {
+        if (readChapters.has(activeChapter)) readChapters.delete(activeChapter);
+        else readChapters.add(activeChapter);
+        persist();
+        updateProgress();
+        renderChapter();
+      }
+    });
+
+    document.getElementById("quiz-choices").addEventListener("click", event => {
+      const button = event.target.closest("[data-option]");
+      if (!button || wasAnswered) return;
+      wasAnswered = true;
+      answered++;
+      const item = questions[questionIndex % questions.length];
+      const choice = Number(button.dataset.option);
+      if (choice === item.answer) score++;
+      document.querySelectorAll(".choice").forEach(option => {
+        option.disabled = true;
+        if (Number(option.dataset.option) === item.answer) option.classList.add("right");
+        else if (option === button) option.classList.add("wrong");
+      });
+      const feedback = document.getElementById("quiz-feedback");
+      feedback.textContent = `${choice === item.answer ? "Correct. " : "Not quite. "}${item.note}`;
+      if (choice === item.answer) feedback.classList.add("good");
+      document.getElementById("quiz-score").textContent = `Score ${score} / ${answered}`;
+      document.getElementById("quiz-next").disabled = false;
+    });
+
+    document.getElementById("quiz-next").addEventListener("click", () => {
+      if (!wasAnswered) return;
+      questionIndex++;
+      renderQuiz();
+    });
+
+    renderNav();
+    renderChapter();
+    updateProgress();
+  </script>
+</body>
+</html>
