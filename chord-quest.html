@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111311">
+  <meta name="description" content="Learn guitar chords from your first open shapes to advanced voicings, and test yourself with a chord-guessing game.">
+  <title>Chord Quest — Guitar Chord Trainer</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #111311;
+      --panel: #1a1d1a;
+      --panel-raised: #222622;
+      --line: #303630;
+      --text: #f3f2e9;
+      --muted: #9da69a;
+      --green: #b6e36a;
+      --green-dark: #27351b;
+      --orange: #e9a76e;
+      --red: #ef806e;
+      --radius: 18px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 70% -8%, rgba(119, 158, 69, .16), transparent 34rem),
+        var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+    button { font: inherit; color: inherit; }
+    button:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+    .shell {
+      width: min(100% - 38px, 980px);
+      margin: 0 auto;
+      padding: max(22px, env(safe-area-inset-top)) 0 max(42px, env(safe-area-inset-bottom));
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 56px;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; font-size: 13px; font-weight: 800; letter-spacing: .11em; text-transform: uppercase; }
+    .brand-icon {
+      display: grid;
+      width: 36px;
+      height: 36px;
+      place-items: center;
+      border: 1px solid rgba(182, 227, 106, .5);
+      border-radius: 12px;
+      background: rgba(182, 227, 106, .08);
+      color: var(--green);
+      font-size: 19px;
+    }
+    .tagline { color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
+    .hero { margin-bottom: 28px; }
+    .eyebrow { margin: 0 0 12px; color: var(--green); font-size: 11px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
+    h1 { margin: 0; font-size: clamp(42px, 8vw, 72px); font-weight: 850; letter-spacing: -.065em; line-height: .96; }
+    h1 span { color: var(--green); }
+    .hero-copy { max-width: 570px; margin: 17px 0 0; color: var(--muted); font-size: 15px; line-height: 1.65; }
+
+    .stats {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 20px;
+      margin: 28px 0 28px;
+      padding: 18px 21px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: linear-gradient(110deg, rgba(182, 227, 106, .08), transparent 70%), var(--panel);
+    }
+    .stats-top { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 11px; font-size: 12px; }
+    .stats-label { font-weight: 750; }
+    .stats-count { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .track { height: 7px; overflow: hidden; border-radius: 99px; background: #373c36; }
+    .fill { width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--green), #e3d579); transition: width .25s ease; }
+    .percent { min-width: 57px; color: var(--green); font-size: 26px; font-weight: 850; letter-spacing: -.06em; text-align: right; }
+
+    .tabs { display: flex; gap: 5px; width: fit-content; margin-bottom: 22px; padding: 5px; border: 1px solid var(--line); border-radius: 13px; background: var(--panel); }
+    .tab { min-height: 38px; padding: 0 17px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); cursor: pointer; font-size: 12px; font-weight: 750; }
+    .tab[aria-selected="true"] { background: var(--panel-raised); color: var(--text); }
+    .section-heading { display: flex; justify-content: space-between; align-items: end; gap: 14px; margin: 0 0 15px; }
+    h2 { margin: 0; font-size: 20px; letter-spacing: -.03em; }
+    .section-note { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
+    .levels { display: flex; gap: 7px; overflow-x: auto; margin: 0 0 15px; padding: 2px 2px 5px; scrollbar-width: none; }
+    .levels::-webkit-scrollbar { display: none; }
+    .level {
+      flex: 0 0 auto;
+      min-height: 37px;
+      padding: 0 13px;
+      border: 1px solid var(--line);
+      border-radius: 99px;
+      background: var(--panel);
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .level[aria-pressed="true"] { border-color: rgba(182, 227, 106, .5); background: var(--green-dark); color: var(--green); }
+
+    .chord-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+    .chord-card {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 12px;
+      min-height: 176px;
+      padding: 17px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--panel);
+    }
+    .chord-info { align-self: stretch; display: flex; flex-direction: column; align-items: flex-start; }
+    .level-tag { margin-bottom: 8px; color: var(--green); font-size: 9px; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+    .chord-name { margin: 0; font-size: 25px; font-weight: 850; letter-spacing: -.055em; }
+    .chord-full { margin-top: 3px; color: var(--muted); font-size: 11px; }
+    .chord-tip { max-width: 230px; margin: 11px 0 12px; color: #c1c6bb; font-size: 11px; line-height: 1.5; }
+    .chord-actions { display: flex; align-items: center; gap: 7px; margin-top: auto; }
+    .small-button {
+      min-height: 32px;
+      padding: 0 10px;
+      border: 1px solid #41483d;
+      border-radius: 9px;
+      background: #252a23;
+      color: var(--text);
+      cursor: pointer;
+      font-size: 10px;
+      font-weight: 700;
+    }
+    .small-button:hover { border-color: var(--green); }
+    .small-button.mastered[aria-pressed="true"] { border-color: rgba(182, 227, 106, .45); background: var(--green-dark); color: var(--green); }
+    .diagram { width: 107px; height: 137px; overflow: visible; }
+    .string { stroke: #727a70; stroke-width: 1.1; }
+    .fret { stroke: #555d52; stroke-width: 1; }
+    .nut { stroke: #a7af9f; stroke-width: 3; }
+    .dot { fill: var(--green); }
+    .dot-label { fill: #192016; font-size: 8px; font-weight: 800; text-anchor: middle; dominant-baseline: central; }
+    .marker { fill: #c4cbbd; font-size: 10px; text-anchor: middle; }
+    .fret-label { fill: #858d80; font-size: 8px; text-anchor: end; }
+
+    .game-panel { padding: clamp(18px, 4vw, 30px); border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
+    .game-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+    .question-number { color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+    .score { padding: 7px 10px; border: 1px solid var(--line); border-radius: 99px; color: var(--green); font-size: 11px; font-weight: 800; }
+    .quiz-body { display: grid; grid-template-columns: minmax(130px, .7fr) 1.3fr; align-items: center; gap: 28px; }
+    .quiz-diagram-wrap { display: grid; min-height: 230px; place-items: center; border: 1px solid #30362e; border-radius: 14px; background: #161a15; }
+    .quiz-diagram { width: 155px; height: 190px; overflow: visible; }
+    .quiz-prompt { color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .quiz-prompt strong { display: block; margin: 0 0 7px; color: var(--text); font-size: 20px; }
+    .play-button { display: flex; align-items: center; gap: 8px; min-height: 39px; margin-top: 14px; padding: 0 13px; border: 1px solid rgba(182, 227, 106, .4); border-radius: 10px; background: var(--green-dark); color: var(--green); cursor: pointer; font-size: 11px; font-weight: 800; }
+    .play-button svg { width: 14px; height: 14px; }
+    .answers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin-top: 18px; }
+    .answer {
+      min-height: 49px;
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: #20231f;
+      cursor: pointer;
+      text-align: left;
+      font-size: 13px;
+      font-weight: 750;
+      transition: border-color .15s, background .15s;
+    }
+    .answer:not(:disabled):hover { border-color: #68755a; background: #292e26; }
+    .answer.correct { border-color: var(--green); background: var(--green-dark); color: var(--green); }
+    .answer.incorrect { border-color: #834a41; background: #382320; color: #f2a394; }
+    .answer:disabled { cursor: default; }
+    .feedback { min-height: 25px; margin: 13px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .feedback.good { color: var(--green); }
+    .feedback.bad { color: #f2a394; }
+    .game-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 7px; }
+    .next-button { min-height: 40px; padding: 0 15px; border: 0; border-radius: 10px; background: var(--green); color: #1b2214; cursor: pointer; font-size: 11px; font-weight: 850; }
+    .next-button:disabled { opacity: .4; cursor: not-allowed; }
+    .game-level-note { color: var(--muted); font-size: 10px; }
+    .hidden { display: none !important; }
+    footer { display: flex; align-items: center; gap: 8px; margin-top: 24px; color: #81897d; font-size: 10px; line-height: 1.5; }
+    footer svg { flex: 0 0 auto; color: var(--green); }
+
+    @media (max-width: 640px) {
+      .shell { width: min(100% - 30px, 980px); }
+      header { margin-bottom: 42px; }
+      .tagline { font-size: 9px; }
+      .chord-grid { grid-template-columns: 1fr; }
+      .chord-card { min-height: 164px; }
+      .quiz-body { grid-template-columns: 1fr; gap: 15px; }
+      .quiz-diagram-wrap { min-height: 205px; }
+      .quiz-diagram { width: 145px; height: 170px; }
+    }
+    @media (max-width: 380px) {
+      .chord-card { grid-template-columns: minmax(0, 1fr) 95px; gap: 6px; padding: 13px; }
+      .diagram { width: 95px; }
+      .chord-name { font-size: 23px; }
+      .answers { gap: 7px; }
+      .answer { font-size: 12px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <div class="brand"><span class="brand-icon" aria-hidden="true">♬</span> Chord Quest</div>
+      <span class="tagline">Learn it. Hear it. Play it.</span>
+    </header>
+
+    <section class="hero">
+      <p class="eyebrow">Your guitar journey starts here</p>
+      <h1>One chord<br>at a <span>time.</span></h1>
+      <p class="hero-copy">Learn guitar chords from your very first shapes to advanced voicings. Study the fingerings, hear how they sound, then see what you can recognize in the chord-guessing game.</p>
+    </section>
+
+    <section class="stats" aria-label="Learning progress">
+      <div>
+        <div class="stats-top"><span class="stats-label">Chords mastered</span><span class="stats-count" id="mastery-count">0 of 24</span></div>
+        <div class="track" role="progressbar" aria-label="Chords mastered" aria-valuemin="0" aria-valuemax="24" aria-valuenow="0" id="mastery-track"><div class="fill" id="mastery-fill"></div></div>
+      </div>
+      <div class="percent" id="mastery-percent" aria-live="polite">0%</div>
+    </section>
+
+    <nav class="tabs" aria-label="App sections">
+      <button class="tab" type="button" data-tab="learn" aria-selected="true">Learn chords</button>
+      <button class="tab" type="button" data-tab="game" aria-selected="false">Guess the chord</button>
+    </nav>
+
+    <section id="learn-view" aria-labelledby="learn-title">
+      <div class="section-heading">
+        <div><h2 id="learn-title">Build your chord library</h2><p class="section-note">Tap “Mark learned” when you can make the shape.</p></div>
+      </div>
+      <div class="levels" role="group" aria-label="Choose a skill level">
+        <button class="level" type="button" data-level="Beginner" aria-pressed="true">01 · Beginner</button>
+        <button class="level" type="button" data-level="Intermediate" aria-pressed="false">02 · Intermediate</button>
+        <button class="level" type="button" data-level="Advanced" aria-pressed="false">03 · Advanced</button>
+        <button class="level" type="button" data-level="Expert" aria-pressed="false">04 · Expert</button>
+      </div>
+      <div class="chord-grid" id="chord-grid"></div>
+    </section>
+
+    <section id="game-view" class="hidden" aria-labelledby="game-title">
+      <div class="section-heading">
+        <div><h2 id="game-title">Name that chord</h2><p class="section-note">Study the fretboard, listen to the sound, and pick the right name.</p></div>
+      </div>
+      <div class="game-panel">
+        <div class="game-top">
+          <span class="question-number" id="question-number">Question 1</span>
+          <span class="score" id="score">Score 0 / 0</span>
+        </div>
+        <div class="quiz-body">
+          <div class="quiz-diagram-wrap" id="quiz-diagram"></div>
+          <div>
+            <p class="quiz-prompt"><strong>Which chord is this?</strong>Use the diagram or listen for its sound.</p>
+            <button type="button" class="play-button" id="play-button">
+              <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 6v4h3l4 3V3L6 6H3Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 5.5a4 4 0 0 1 0 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              Play chord
+            </button>
+          </div>
+        </div>
+        <div class="answers" id="answers"></div>
+        <p class="feedback" id="feedback" aria-live="polite"></p>
+        <div class="game-footer">
+          <span class="game-level-note" id="game-level-note">Beginner round</span>
+          <button type="button" class="next-button" id="next-button" disabled>Next chord →</button>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 2.5h6l2 2V13a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V3.5a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.4"/><path d="M5.5 8h5M5.5 10.5h5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+      Your learning progress is saved automatically on this device.
+    </footer>
+  </main>
+
+  <script>
+    const chords = [
+      { id: "em", name: "Em", full: "E minor", level: "Beginner", frets: [0, 2, 2, 0, 0, 0], fingers: [0, 2, 3, 0, 0, 0], tip: "Two fingers, six strings. A friendly first chord with a mellow sound." },
+      { id: "am", name: "Am", full: "A minor", level: "Beginner", frets: [-1, 0, 2, 2, 1, 0], fingers: [0, 0, 2, 3, 1, 0], tip: "Keep your fingers curled so each open string rings clearly." },
+      { id: "c", name: "C", full: "C major", level: "Beginner", frets: [-1, 3, 2, 0, 1, 0], fingers: [0, 3, 2, 0, 1, 0], tip: "A classic open shape. Strum from the A string, not the low E." },
+      { id: "g", name: "G", full: "G major", level: "Beginner", frets: [3, 2, 0, 0, 0, 3], fingers: [2, 1, 0, 0, 0, 3], tip: "Let all six strings ring; try your ring finger on the high E." },
+      { id: "d", name: "D", full: "D major", level: "Beginner", frets: [-1, -1, 0, 2, 3, 2], fingers: [0, 0, 0, 1, 3, 2], tip: "A bright triangle shape. Start your strum from the D string." },
+      { id: "e", name: "E", full: "E major", level: "Beginner", frets: [0, 2, 2, 1, 0, 0], fingers: [0, 2, 3, 1, 0, 0], tip: "All six strings are in play. Compare it with E minor." },
+      { id: "dm", name: "Dm", full: "D minor", level: "Intermediate", frets: [-1, -1, 0, 2, 3, 1], fingers: [0, 0, 0, 2, 3, 1], tip: "Like a D shape with a darker color. Keep the high E fretted." },
+      { id: "a", name: "A", full: "A major", level: "Intermediate", frets: [-1, 0, 2, 2, 2, 0], fingers: [0, 0, 1, 2, 3, 0], tip: "Fit three fingertips side by side in the second fret." },
+      { id: "f", name: "F", full: "F major", level: "Intermediate", frets: [1, 3, 3, 2, 1, 1], fingers: [1, 3, 4, 2, 1, 1], tip: "Barre the first fret with your index; press close to the fret wire." },
+      { id: "bm", name: "Bm", full: "B minor", level: "Intermediate", frets: [-1, 2, 4, 4, 3, 2], fingers: [0, 1, 3, 4, 2, 1], tip: "A movable barre shape. Roll your index slightly onto its side." },
+      { id: "dsus2", name: "Dsus2", full: "D suspended 2", level: "Intermediate", frets: [-1, -1, 0, 2, 3, 0], fingers: [0, 0, 0, 1, 3, 0], tip: "The open high E gives this D shape an airy, unresolved feel." },
+      { id: "cadd9", name: "Cadd9", full: "C add 9", level: "Intermediate", frets: [-1, 3, 2, 0, 3, 3], fingers: [0, 2, 1, 0, 3, 4], tip: "Keep the third and fourth fingers anchored when changing from G." },
+      { id: "cmaj7", name: "Cmaj7", full: "C major 7", level: "Advanced", frets: [-1, 3, 2, 0, 0, 0], fingers: [0, 3, 2, 0, 0, 0], tip: "Let the open strings ring for a warm, jazzy C color." },
+      { id: "d7", name: "D7", full: "D dominant 7", level: "Advanced", frets: [-1, -1, 0, 2, 1, 2], fingers: [0, 0, 0, 2, 1, 3], tip: "A bluesy change from D major; listen for the extra tension." },
+      { id: "g7", name: "G7", full: "G dominant 7", level: "Advanced", frets: [3, 2, 0, 0, 0, 1], fingers: [3, 2, 0, 0, 0, 1], tip: "The open strings make this seventh chord ring with a blues feel." },
+      { id: "e7", name: "E7", full: "E dominant 7", level: "Advanced", frets: [0, 2, 0, 1, 0, 0], fingers: [0, 2, 0, 1, 0, 0], tip: "A simple open chord with a strong pull back toward A." },
+      { id: "fmaj7", name: "Fmaj7", full: "F major 7", level: "Advanced", frets: [-1, -1, 3, 2, 1, 0], fingers: [0, 0, 3, 2, 1, 0], tip: "A gentle F voicing without a full barre. Avoid the low strings." },
+      { id: "b7", name: "B7", full: "B dominant 7", level: "Advanced", frets: [-1, 2, 1, 2, 0, 2], fingers: [0, 2, 1, 3, 0, 4], tip: "A useful open-position B chord with a distinctive bluesy pull." },
+      { id: "fsharpm", name: "F#m", full: "F sharp minor", level: "Expert", frets: [2, 4, 4, 2, 2, 2], fingers: [1, 3, 4, 1, 1, 1], tip: "Barre the second fret and add two fingers on the A and D strings." },
+      { id: "csharpm7", name: "C#m7", full: "C sharp minor 7", level: "Expert", frets: [-1, 4, 2, 4, 0, 0], fingers: [0, 3, 1, 4, 0, 0], tip: "A compact, modern voicing. Mute the low E and let the top strings ring." },
+      { id: "bbmaj7", name: "Bbmaj7", full: "B flat major 7", level: "Expert", frets: [-1, 1, 3, 2, 3, 1], fingers: [0, 1, 3, 2, 4, 1], tip: "A first-fret barre with a bright, sophisticated major-seven sound." },
+      { id: "a7", name: "A7", full: "A dominant 7", level: "Expert", frets: [-1, 0, 2, 0, 2, 0], fingers: [0, 0, 1, 0, 2, 0], tip: "A useful movable-sounding open voicing; keep every open string clear." },
+      { id: "gmaj7", name: "Gmaj7", full: "G major 7", level: "Expert", frets: [3, 2, 0, 0, 0, 2], fingers: [2, 1, 0, 0, 0, 3], tip: "The F-sharp on the high string softens the usual G major sound." },
+      { id: "e9", name: "E9", full: "E dominant 9", level: "Expert", frets: [0, 2, 0, 1, 0, 2], fingers: [0, 2, 0, 1, 0, 3], tip: "A bright extended dominant sound; let the open strings speak." }
+    ];
+
+    const storageKey = "chord-quest-mastered-v1";
+    const strings = ["E", "A", "D", "G", "B", "e"];
+    const tuningMidi = [40, 45, 50, 55, 59, 64];
+    let activeLevel = "Beginner";
+    let currentTab = "learn";
+    let mastered = readMastered();
+    let questionNumber = 1;
+    let correctAnswers = 0;
+    let answeredCount = 0;
+    let questionChord;
+    let questionAnswered = false;
+    let audioContext;
+
+    function readMastered() {
+      try {
+        const stored = JSON.parse(localStorage.getItem(storageKey) || "[]");
+        const valid = new Set(chords.map(chord => chord.id));
+        return new Set(Array.isArray(stored) ? stored.filter(id => typeof id === "string" && valid.has(id)) : []);
+      } catch {
+        return new Set();
+      }
+    }
+
+    function saveMastered() {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify([...mastered]));
+      } catch {
+        document.querySelector("footer").lastChild.textContent = " Storage is unavailable; progress will last only for this visit.";
+      }
+    }
+
+    function updateProgress() {
+      const percent = Math.round(mastered.size / chords.length * 100);
+      document.getElementById("mastery-count").textContent = `${mastered.size} of ${chords.length}`;
+      document.getElementById("mastery-percent").textContent = `${percent}%`;
+      document.getElementById("mastery-fill").style.width = `${percent}%`;
+      document.getElementById("mastery-track").setAttribute("aria-valuenow", mastered.size);
+    }
+
+    function diagram(chord, large = false) {
+      const width = large ? 140 : 100;
+      const height = large ? 165 : 116;
+      const x0 = large ? 26 : 20;
+      const x1 = large ? 118 : 86;
+      const y0 = large ? 27 : 21;
+      const spacingX = (x1 - x0) / 5;
+      const spacingY = large ? 24 : 18;
+      const fretted = chord.frets.filter(fret => fret > 0);
+      const startFret = fretted.length && Math.min(...fretted) > 1 ? Math.min(...fretted) - 1 : 1;
+      const offset = startFret - 1;
+      const dots = chord.frets.map((fret, index) => {
+        if (fret <= 0) return "";
+        const x = x0 + index * spacingX;
+        const y = y0 + (fret - offset - 0.5) * spacingY;
+        const finger = chord.fingers[index] || "";
+        return `<circle class="dot" cx="${x}" cy="${y}" r="${large ? 7 : 5.5}"></circle>${finger ? `<text class="dot-label" x="${x}" y="${y + .5}" style="font-size:${large ? 8 : 7}px">${finger}</text>` : ""}`;
+      }).join("");
+      const markers = chord.frets.map((fret, index) => {
+        if (fret > 0) return "";
+        return `<text class="marker" x="${x0 + index * spacingX}" y="${y0 - (large ? 11 : 9)}" style="font-size:${large ? 11 : 9}px">${fret === 0 ? "○" : "×"}</text>`;
+      }).join("");
+      const stringsSvg = strings.map((_, index) => `<line class="string" x1="${x0 + index * spacingX}" y1="${y0}" x2="${x0 + index * spacingX}" y2="${y0 + spacingY * 5}"></line>`).join("");
+      const fretsSvg = Array.from({ length: 6 }, (_, index) => {
+        const y = y0 + index * spacingY;
+        return `<line class="${index === 0 && startFret === 1 ? "nut" : "fret"}" x1="${x0}" y1="${y}" x2="${x1}" y2="${y}"></line>`;
+      }).join("");
+      const fretLabel = startFret > 1 ? `<text class="fret-label" x="${x0 - 5}" y="${y0 + spacingY * .65}">${startFret}fr</text>` : "";
+      return `<svg class="${large ? "quiz-diagram" : "diagram"}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${chord.full} guitar chord fingering diagram">${markers}${stringsSvg}${fretsSvg}${fretLabel}${dots}</svg>`;
+    }
+
+    function renderLearn() {
+      const grid = document.getElementById("chord-grid");
+      grid.innerHTML = chords.filter(chord => chord.level === activeLevel).map(chord => {
+        const isMastered = mastered.has(chord.id);
+        return `<article class="chord-card">
+          <div class="chord-info">
+            <span class="level-tag">${chord.level}</span>
+            <h3 class="chord-name">${chord.name}</h3>
+            <span class="chord-full">${chord.full}</span>
+            <p class="chord-tip">${chord.tip}</p>
+            <div class="chord-actions">
+              <button type="button" class="small-button" data-play="${chord.id}" aria-label="Play ${chord.full}">▶ Hear it</button>
+              <button type="button" class="small-button mastered" data-master="${chord.id}" aria-pressed="${isMastered}">${isMastered ? "✓ Learned" : "Mark learned"}</button>
+            </div>
+          </div>
+          ${diagram(chord)}
+        </article>`;
+      }).join("");
+    }
+
+    function setTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll(".tab").forEach(button => button.setAttribute("aria-selected", String(button.dataset.tab === tab)));
+      document.getElementById("learn-view").classList.toggle("hidden", tab !== "learn");
+      document.getElementById("game-view").classList.toggle("hidden", tab !== "game");
+      if (tab === "game" && !questionChord) newQuestion();
+    }
+
+    function shuffle(items) {
+      const result = [...items];
+      for (let i = result.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [result[i], result[j]] = [result[j], result[i]];
+      }
+      return result;
+    }
+
+    function newQuestion() {
+      const levelChords = chords.filter(chord => chord.level === activeLevel);
+      questionChord = levelChords[Math.floor(Math.random() * levelChords.length)];
+      questionAnswered = false;
+      document.getElementById("question-number").textContent = `Question ${questionNumber}`;
+      document.getElementById("score").textContent = `Score ${correctAnswers} / ${answeredCount}`;
+      document.getElementById("game-level-note").textContent = `${activeLevel} round`;
+      document.getElementById("quiz-diagram").innerHTML = diagram(questionChord, true);
+      document.getElementById("feedback").textContent = "";
+      document.getElementById("feedback").className = "feedback";
+      document.getElementById("next-button").disabled = true;
+      const choices = shuffle([questionChord, ...shuffle(levelChords.filter(chord => chord.id !== questionChord.id)).slice(0, 3)]);
+      document.getElementById("answers").innerHTML = choices.map(chord =>
+        `<button class="answer" type="button" data-answer="${chord.id}">${chord.name} <span style="color:var(--muted);font-size:10px;font-weight:500">— ${chord.full}</span></button>`
+      ).join("");
+    }
+
+    function chooseAnswer(id) {
+      if (questionAnswered) return;
+      questionAnswered = true;
+      answeredCount++;
+      const isCorrect = id === questionChord.id;
+      if (isCorrect) correctAnswers++;
+      document.querySelectorAll(".answer").forEach(button => {
+        button.disabled = true;
+        if (button.dataset.answer === questionChord.id) button.classList.add("correct");
+        else if (button.dataset.answer === id) button.classList.add("incorrect");
+      });
+      const feedback = document.getElementById("feedback");
+      feedback.textContent = isCorrect
+        ? `Correct — ${questionChord.full}! ${questionChord.tip}`
+        : `Not quite. That was ${questionChord.full}. ${questionChord.tip}`;
+      feedback.classList.add(isCorrect ? "good" : "bad");
+      document.getElementById("score").textContent = `Score ${correctAnswers} / ${answeredCount}`;
+      document.getElementById("next-button").disabled = false;
+    }
+
+    function playChord(chord) {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) {
+        document.getElementById("feedback").textContent = "Audio playback is not supported in this browser.";
+        return;
+      }
+      audioContext ||= new AudioContextClass();
+      if (audioContext.state === "suspended") audioContext.resume();
+      const now = audioContext.currentTime;
+      chord.frets.forEach((fret, index) => {
+        if (fret < 0) return;
+        const oscillator = audioContext.createOscillator();
+        const gain = audioContext.createGain();
+        const frequency = 440 * Math.pow(2, (tuningMidi[index] + fret - 69) / 12);
+        const start = now + index * 0.045;
+        oscillator.type = "triangle";
+        oscillator.frequency.setValueAtTime(frequency, start);
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.exponentialRampToValueAtTime(0.12, start + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + 1.35);
+        oscillator.connect(gain);
+        gain.connect(audioContext.destination);
+        oscillator.start(start);
+        oscillator.stop(start + 1.4);
+      });
+    }
+
+    document.querySelector(".tabs").addEventListener("click", event => {
+      const button = event.target.closest("[data-tab]");
+      if (button) setTab(button.dataset.tab);
+    });
+
+    document.querySelector(".levels").addEventListener("click", event => {
+      const button = event.target.closest("[data-level]");
+      if (!button) return;
+      activeLevel = button.dataset.level;
+      document.querySelectorAll(".level").forEach(levelButton =>
+        levelButton.setAttribute("aria-pressed", String(levelButton === button))
+      );
+      renderLearn();
+      if (currentTab === "game") newQuestion();
+    });
+
+    document.getElementById("chord-grid").addEventListener("click", event => {
+      const playButton = event.target.closest("[data-play]");
+      if (playButton) {
+        const chord = chords.find(item => item.id === playButton.dataset.play);
+        if (chord) playChord(chord);
+        return;
+      }
+      const masterButton = event.target.closest("[data-master]");
+      if (!masterButton) return;
+      const id = masterButton.dataset.master;
+      if (mastered.has(id)) mastered.delete(id);
+      else mastered.add(id);
+      saveMastered();
+      updateProgress();
+      renderLearn();
+    });
+
+    document.getElementById("answers").addEventListener("click", event => {
+      const button = event.target.closest("[data-answer]");
+      if (button) chooseAnswer(button.dataset.answer);
+    });
+
+    document.getElementById("play-button").addEventListener("click", () => {
+      if (questionChord) playChord(questionChord);
+    });
+
+    document.getElementById("next-button").addEventListener("click", () => {
+      if (!questionAnswered) return;
+      questionNumber++;
+      newQuestion();
+    });
+
+    renderLearn();
+    updateProgress();
+  </script>
+</body>
+</html>
